@@ -1,0 +1,40 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Veterinary Clinic Management System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 40px; }
+        .box { max-width: 760px; margin: 0 auto; background: #fff; padding: 28px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+        code { background: #f1f1f1; padding: 2px 5px; border-radius: 3px; }
+        ul { line-height: 1.8; }
+        button { padding: 8px 16px; margin-top: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Veterinary Clinic Management System</h1>
+        <p>Logged in as: <strong>@User.Identity?.Name</strong></p>
+        <p>Email: <strong>@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</strong></p>
+        <p>Role: <strong>@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</strong></p>
+
+        <h2>API test base</h2>
+        <ul>
+            <li><code>/api/auth/me</code></li>
+            <li><code>/api/owners</code></li>
+            <li><code>/api/pets</code></li>
+            <li><code>/api/appointments</code></li>
+            <li><code>/api/invoices</code></li>
+        </ul>
+
+        <form method="post" action="/Account/Logout">
+            @Html.AntiForgeryToken()
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+</body>
+</html>

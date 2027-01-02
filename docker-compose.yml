@@ -1,0 +1,82 @@
+name: veterinary-clinic
+
+services:
+  # ASP.NET Core MVC
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: veterinary-app
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=veterinary_clinic;Username=postgres;Password=${POSTGRES_PASSWORD}"
+      ConnectionStrings__Redis: "redis:6379"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - veterinary-network
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: veterinary-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    networks:
+      - veterinary-network
+    restart: unless-stopped
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:17-alpine
+    container_name: veterinary-postgres
+    environment:
+      POSTGRES_DB: veterinary_clinic
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - veterinary-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d veterinary_clinic"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - veterinary-network
+    restart: unless-stopped
+
+  # Redis Cache
+  redis:
+    image: redis:7.4-alpine
+    container_name: veterinary-redis
+    command: redis-server --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - veterinary-network
+    restart: unless-stopped
+
+# Persistent PostgreSQL storage
+volumes:
+  veterinary-postgres-data:
+    name: veterinary-clinic-postgres-data
+
+# Internal application network
+networks:
+  veterinary-network:
+    name: veterinary-clinic-network
+    driver: bridge
