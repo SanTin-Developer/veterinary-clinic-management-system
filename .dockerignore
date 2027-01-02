@@ -1,0 +1,36 @@
+
+# Git
+.git/
+.gitignore
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build outputs
+**/bin/
+**/obj/
+
+# IDE
+.idea/
+.vscode/
+
+# Docker
+Dockerfile*
+docker-compose*
+.docker/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
